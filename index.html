@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Gia Sư Anh" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <title>Gia Sư Tiếng Anh AI</title>
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
+      --primary: #007AFF;
+      --primary-soft: #E8F2FF;
+      --danger: #FF3B30;
+      --danger-soft: #FFEBEA;
+      --success: #34C759;
+      --success-soft: #EAF9EE;
+      --warn: #FF9500;
+      --warn-soft: #FFF4E5;
+      --text: #1C1C1E;
+      --muted: #6E6E73;
+      --border: #E5E5EA;
+      --radius: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      overflow: hidden;
+    }
+    .app {
+      display: flex; flex-direction: column; height: 100dvh; max-width: 560px;
+      margin: 0 auto; background: var(--bg); position: relative;
+    }
+    /* Header */
+    .header {
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      z-index: 10; flex-shrink: 0;
+    }
+    .header-title { font-size: 17px; font-weight: 700; margin: 0; }
+    .header-sub { font-size: 11px; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* Buttons */
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 600;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:active { transform: scale(0.97); opacity: 0.85; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
+    .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn:disabled { opacity: 0.45; pointer-events: none; }
+
+    /* Main Content */
+    .tab-pane {
+      display: none; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 14px 14px 24px;
+    }
+    .tab-pane.active { display: flex; flex-direction: column; }
+
+    /* Cards & Inputs */
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 12px;
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+    .section-label {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.4px; margin: 4px 4px 8px;
+    }
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: #FAFAFC;
+      font-size: 15px; font-family: inherit; color: var(--text); outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .field-hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+    /* Topic Chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .chip {
+      padding: 7px 12px; border-radius: 20px; font-size: 13px; font-weight: 500;
+      background: #EFEFF4; color: var(--text); border: 1px solid transparent;
+    }
+    .chip.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); font-weight: 600; }
+
+    /* Chat Area */
+    #tab-speak { padding: 0; overflow: hidden; }
+    .chat-scroll {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 12px 14px 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .msg-ai {
+      background: var(--card); border-radius: 16px 16px 16px 4px; padding: 13px 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05); max-width: 95%; align-self: flex-start;
+    }
+    .msg-ai-en { font-size: 16px; line-height: 1.45; font-weight: 500; }
+    .lifelines { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .lifeline-btn {
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: #F2F2F7; color: var(--text);
+    }
+    .lifeline-btn.on { background: var(--primary-soft); color: var(--primary); }
+    .extra-box {
+      margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+      background: #F8F9FB; border-left: 3px solid var(--primary);
+      font-size: 13.5px; line-height: 1.45;
+    }
+    .hint-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 5px 0; border-bottom: 1px dashed var(--border);
+    }
+    .hint-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .msg-user-wrap { align-self: flex-end; max-width: 96%; width: 100%; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .msg-user {
+      background: var(--primary); color: #fff; border-radius: 16px 16px 4px 16px;
+      padding: 11px 14px; font-size: 15px; line-height: 1.45; max-width: 90%;
+    }
+    .feedback-card {
+      width: 100%; background: var(--card); border-radius: 14px; padding: 12px 13px;
+      border: 1px solid #DCE8FA; font-size: 13.5px; line-height: 1.45;
+    }
+    .fb-row { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #F0F0F5; }
+    .fb-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .fb-title { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 3px; }
+    .err-wrong { color: var(--danger); text-decoration: line-through; }
+    .err-right { color: #1F8B3C; font-weight: 600; }
+    .nat-box {
+      background: var(--success-soft); padding: 9px 11px; border-radius: 10px;
+      margin-top: 4px; color: #124A22; font-weight: 500;
+    }
+    .nat-actions { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+
+    /* Speaking Dock */
+    .speak-dock {
+      background: var(--card); border-top: 1px solid var(--border);
+      padding: 10px 12px; flex-shrink: 0;
+    }
+    .dock-text-row { display: flex; gap: 8px; margin-bottom: 9px; }
+    .dock-text-row input { padding: 9px 12px; font-size: 14px; }
+    .mic-btn {
+      width: 100%; padding: 13px 16px; border-radius: 14px; font-size: 15px; font-weight: 700;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 3px 10px rgba(0,122,255,0.25);
+    }
+    .mic-btn.recording {
+      background: var(--danger);
+      box-shadow: 0 0 0 4px rgba(255,59,48,0.2);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(0.985); }
+    }
+
+    /* Badges & Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: var(--card); border-radius: 13px; padding: 10px 8px; text-align: center; }
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px;
+      font-size: 11px; font-weight: 700;
+    }
+    .b-blue { background: var(--primary-soft); color: var(--primary); }
+    .b-red { background: var(--danger-soft); color: var(--danger); }
+    .b-green { background: var(--success-soft); color: #1F8B3C; }
+    .b-warn { background: var(--warn-soft); color: #B25E00; }
+
+    /* Flashcard */
+    .flashcard {
+      background: var(--card); border-radius: 20px; padding: 26px 20px;
+      min-height: 230px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06); margin-bottom: 14px;
+      cursor: pointer; border: 1px solid var(--border);
+    }
+    .fc-word { font-size: 24px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .fc-phon { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+    .fc-back { width: 100%; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 12px; }
+    .fc-meaning { font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+    .fc-example { font-size: 14px; color: var(--text); font-style: italic; line-height: 1.45; }
+    .srs-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    /* Bottom Nav */
+    .tab-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + var(--safe-bottom));
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 600; color: var(--muted); padding: 4px 0;
+    }
+    .tab-btn.active { color: var(--primary); }
+    .tab-ico { font-size: 20px; line-height: 1; }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: flex-end; justify-content: center; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); width: 100%; max-width: 560px;
+      border-radius: 20px 20px 0 0; padding: 18px 16px calc(20px + var(--safe-bottom));
+      max-height: 88dvh; overflow-y: auto;
+    }
+    .toast {
+      position: fixed; top: calc(14px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      background: #1C1C1E; color: #fff; padding: 10px 16px; border-radius: 24px;
+      font-size: 13px; font-weight: 600; z-index: 200; opacity: 0; pointer-events: none;
+      transition: opacity .2s; max-width: 90%; text-align: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+    }
+    .toast.show { opacity: 1; }
+    .toast.error { background: var(--danger); }
+    .empty { text-align: center; color: var(--muted); padding: 32px 16px; font-size: 14px; line-height: 1.5; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+    .loading-dots { display: inline-block; font-size: 13px; color: var(--muted); padding: 8px 12px; background: var(--card); border-radius: 12px; align-self: flex-start; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- HEADER -->
+  <header class="header">
+    <div>
+      <h1 class="header-title" id="headerTitle">Gia Sư Tiếng Anh</h1>
+      <div class="header-sub" id="headerSub">Chưa đồng bộ Drive</div>
+    </div>
+    <div class="header-actions" id="headerActions">
+      <button class="btn btn-soft btn-sm" id="btnSaveSession" style="display:none" onclick="endAndSaveSession()">Lưu buổi</button>
+      <button class="btn btn-outline btn-sm" id="btnNewSession" style="display:none" onclick="resetSession()">Buổi mới</button>
+    </div>
+  </header>
+
+  <!-- TAB 1: LUYỆN NÓI -->
+  <section class="tab-pane active" id="tab-speak">
+    <div class="chat-scroll" id="chatScroll">
+      <div id="setupPanel">
+        <div class="card">
+          <div class="section-label">Chọn tình huống luyện nói</div>
+          <div class="chips" id="topicChips"></div>
+          <div class="field" style="margin-bottom:8px;">
+            <input type="text" id="customTopic" placeholder="Hoặc tự nhập chủ đề (VD: Xin nghỉ phép, hỏi đường...)" />
+          </div>
+          <label class="toggle-row">
+            <span>Gài lỗi cũ hay mắc vào buổi nói</span>
+            <input type="checkbox" id="chkInjectMistakes" checked style="width:20px;height:20px;accent-color:var(--primary);" />
+          </label>
+          <button class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="startSession()">
+            Bắt đầu nói chuyện với Gia sư
+          </button>
+          <div class="field-hint" style="text-align:center;margin-top:8px;">
+            Bí từ tiếng Anh? Bạn cứ nói chen tiếng Việt, AI sẽ hiểu ý và chỉ cách nói đúng.
+          </div>
+        </div>
+        <div class="card" id="quickStatusCard" style="display:none;"></div>
+      </div>
+      <div id="chatMessages" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+
+    <div class="speak-dock" id="speakDock" style="display:none;">
+      <div class="dock-text-row">
+        <input type="text" id="textReplyInput" placeholder="Hoặc gõ câu trả lời (Anh/Việt)..." onkeydown="if(event.key==='Enter') sendTextTurn()" />
+        <button class="btn btn-soft" onclick="sendTextTurn()">Gửi</button>
+      </div>
+      <button class="mic-btn" id="micBtn" onclick="toggleRecording()">
+        <span>🎙️</span><span id="micLabel">Bấm để nói (tối đa 45s)</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- TAB 2: SỔ TAY LỖI SAI -->
+  <section class="tab-pane" id="tab-mistakes">
+    <div class="stats-grid" id="mistakeStats"></div>
+    <div class="chips" id="mistakeFilters">
+      <button class="chip active" onclick="setMistakeFilter('all', this)">Tất cả</button>
+      <button class="chip" onclick="setMistakeFilter('priority', this)">Ưu tiên (≥2 lần)</button>
+      <button class="chip" onclick="setMistakeFilter('Phát âm', this)">Phát âm</button>
+      <button class="chip" onclick="setMistakeFilter('Ngữ pháp', this)">Ngữ pháp</button>
+      <button class="chip" onclick="setMistakeFilter('Cách diễn đạt', this)">Diễn đạt</button>
+    </div>
+    <div id="mistakeList"></div>
+  </section>
+
+  <!-- TAB 3: TỪ VỰNG & ÔN TẬP SRS -->
+  <section class="tab-pane" id="tab-vocab">
+    <div class="row-between" style="margin-bottom:12px;">
+      <div class="chips" style="margin:0;">
+        <button class="chip active" id="vModeReview" onclick="setVocabMode('review')">Ôn hôm nay (<span id="dueCount">0</span>)</button>
+        <button class="chip" id="vModeAll" onclick="setVocabMode('all')">Tất cả (<span id="totalVocabCount">0</span>)</button>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openVocabModal()">+ Thêm từ</button>
+    </div>
+    <div id="vocabReviewArea"></div>
+    <div id="vocabAllArea" style="display:none;">
+      <div class="field"><input type="text" id="vocabSearch" placeholder="Tìm từ vựng hoặc nghĩa tiếng Việt..." oninput="renderVocabAll()" /></div>
+      <div id="vocabList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: CÀI ĐẶT -->
+  <section class="tab-pane" id="tab-settings">
+    <div class="card">
+      <div class="section-label">1. Kết nối trí tuệ nhân tạo (Gemini)</div>
+      <div class="field">
+        <label>Gemini API Key</label>
+        <input type="password" id="setApiKey" placeholder="AIzaSy..." />
+        <div class="field-hint">Key chỉ lưu riêng trên máy này. Lấy miễn phí tại aistudio.google.com.</div>
+      </div>
+      <div class="field">
+        <label>Mô hình Gemini</label>
+        <input type="text" id="setModel" placeholder="gemini-2.5-flash" />
+        <div class="field-hint">Mặc định: <code>gemini-2.5-flash</code> (hỗ trợ nghe âm thanh trực tiếp tốt nhất).</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">2. Đồng bộ Google Drive (Bước 1)</div>
+      <div class="field">
+        <label>URL ứng dụng web Apps Script</label>
+        <input type="text" id="setScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="field">
+        <label>Mã bảo mật cá nhân (SECRET_TOKEN)</label>
+        <input type="password" id="setSecretToken" placeholder="Mã bạn đặt trong Apps Script" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveSettings(true)">Lưu & Đồng bộ Drive</button>
+        <button class="btn btn-outline" onclick="saveSettings(false)">Chỉ lưu</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">3. Tùy chỉnh Gia sư & Giọng đọc iPhone</div>
+      <div class="field">
+        <label>Trình độ mục tiêu</label>
+        <select id="setLevel" onchange="saveSettings(false)">
+          <option value="Cơ bản (đọc hiểu cơ bản, câu ngắn dễ nghe)">Cơ bản (câu ngắn, từ thông dụng)</option>
+          <option value="Trung cấp (giao tiếp tự nhiên hằng ngày & công việc)">Trung cấp (B1 - Giao tiếp & Công việc)</option>
+          <option value="Khá (phản xạ nhanh, từ vựng chuyên nghiệp)">Khá (B2 - Công việc chuyên sâu)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tốc độ đọc mặc định của Gia sư</label>
+        <select id="setRate" onchange="saveSettings(false)">
+          <option value="0.75">Chậm (0.75x - dễ nghe nhất)</option>
+          <option value="0.9">Vừa phải (0.9x)</option>
+          <option value="1.0">Tự nhiên (1.0x)</option>
+        </select>
+      </div>
+      <button class="btn btn-soft btn-sm" onclick="speakText('Hello! I am your English tutor. Ready to practice today?', Number(state.settings.rate))">
+        🔊 Nghe thử giọng đọc iPhone
+      </button>
+      <div class="field-hint">Mẹo iPhone: Vào <b>Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Anh</b> tải giọng <b>Samantha (Nâng cao)</b> để nghe hay hơn.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Lịch sử 5 buổi học gần nhất</div>
+      <div id="sessionHistoryList"></div>
+    </div>
+  </section>
+
+  <!-- BOTTOM TAB BAR -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('speak', this)"><span class="tab-ico">🎙️</span><span>Luyện nói</span></button>
+    <button class="tab-btn" onclick="switchTab('mistakes', this)"><span class="tab-ico">📝</span><span>Lỗi sai</span></button>
+    <button class="tab-btn" onclick="switchTab('vocab', this)"><span class="tab-ico">🗂️</span><span>Từ vựng</span></button>
+    <button class="tab-btn" onclick="switchTab('settings', this)"><span class="tab-ico">⚙️</span><span>Cài đặt</span></button>
+  </nav>
+</div>
+
+<!-- MODAL THÊM TỪ VỰNG -->
+<div class="modal-backdrop" id="vocabModal" onclick="if(event.target===this) closeVocabModal()">
+  <div class="modal">
+    <div class="row-between" style="margin-bottom:12px;">
+      <strong style="font-size:17px;">Thêm vào Kho từ vựng</strong>
+      <button class="btn btn-sm btn-outline" onclick="closeVocabModal()">Đóng</button>
+    </div>
+    <div class="field"><label>Từ hoặc cụm câu tiếng Anh *</label><input type="text" id="vWord" placeholder="VD: catch up on work" /></div>
+    <div class="field"><label>Phiên âm (không bắt buộc)</label><input type="text" id="vPhon" placeholder="/kætʃ ʌp ɒn wɜːrk/" /></div>
+    <div class="field"><label>Nghĩa tiếng Việt *</label><input type="text" id="vMean" placeholder="VD: làm bù cho kịp tiến độ công việc" /></div>
+    <div class="field"><label>Câu ví dụ</label><input type="text" id="vEx" placeholder="VD: I need to catch up on my emails today." /></div>
+    <div class="field"><label>Chủ đề</label><input type="text" id="vTopic" placeholder="Công việc / Hằng ngày" /></div>
+    <button class="btn btn-primary" style="width:100%;" onclick="submitNewVocab()">Lưu vào kho ôn tập</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "en_tutor_app_v1";
+const PRESET_TOPICS = [
+  "Trò chuyện hằng ngày & sở thích",
+  "Gọi đồ ăn / Quán cà phê",
+  "Họp nhóm báo cáo tiến độ công việc",
+  "Thảo luận xử lý sự cố sản xuất / dự án",
+  "Giới thiệu bản thân & công việc",
+  "Đi du lịch / Đặt phòng khách sạn"
+];
+
+let state = {
+  settings: {
+    apiKey: "",
+    model: "gemini-2.5-flash",
+    scriptUrl: "",
+    secretToken: "",
+    rate: 0.9,
+    level: "Cơ bản (đọc hiểu cơ bản, câu ngắn dễ nghe)"
+  },
+  mistakes: [],
+  vocabulary: [],
+  sessions: [],
+  lastSync: ""
+};
+
+// Runtime session state
+let selectedTopic = PRESET_TOPICS[0];
+let sessionActive = false;
+let chatHistory = []; // { role: 'ai'|'user', en, vi, hints, fb }
+let sessionMistakes = [];
+let turnCount = 0;
+let mistakeFilter = "all";
+let vocabMode = "review";
+let flashcardFlipped = false;
+
+// Recording state
+let mediaRecorder = null;
+let audioChunks = [];
+let recordStream = null;
+let recordTimer = null;
+let recordSeconds = 0;
+let isBusy = false;
+
+// === INIT ===
+function init() {
+  loadLocalState();
+  renderTopicChips();
+  fillSettingsForm();
+  updateHeaderStatus();
+  renderMistakes();
+  renderVocab();
+  renderSessionHistory();
+  renderQuickStatus();
+  if (window.speechSynthesis) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  }
+  // Auto sync quietly if configured
+  if (state.settings.scriptUrl && state.settings.secretToken) {
+    syncFromDrive(true);
+  }
+}
+
+function loadLocalState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state.settings = Object.assign(state.settings, parsed.settings || {});
+      state.mistakes = parsed.mistakes || [];
+      state.vocabulary = parsed.vocabulary || [];
+      state.sessions = parsed.sessions || [];
+      state.lastSync = parsed.lastSync || "";
+    }
+  } catch (e) {}
+}
+
+function saveLocalState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function showToast(msg, isError = false) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (isError ? " error" : "");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = "toast"; }, 3000);
+}
+
+function getTodayStr(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+// === NAVIGATION ===
+function switchTab(tabName, btn) {
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + tabName).classList.add("active");
+  if (btn) btn.classList.add("active");
+
+  const titles = {
+    speak: "Gia Sư Tiếng Anh",
+    mistakes: "Sổ Tay Lỗi Sai",
+    vocab: "Kho Từ Vựng & Ôn Tập",
+    settings: "Cài Đặt & Đồng Bộ"
+  };
+  document.getElementById("headerTitle").textContent = titles[tabName] || "Gia Sư Tiếng Anh";
+  document.getElementById("headerActions").style.display = tabName === "speak" ? "flex" : "none";
+
+  if (tabName === "mistakes") renderMistakes();
+  if (tabName === "vocab") renderVocab();
+  if (tabName === "settings") renderSessionHistory();
+}
+
+function updateHeaderStatus() {
+  const sub = document.getElementById("headerSub");
+  if (!state.settings.apiKey) {
+    sub.textContent = "Chưa nhập Gemini API Key (vào Cài đặt)";
+  } else if (state.lastSync) {
+    sub.textContent = "Drive đồng bộ: " + state.lastSync;
+  } else if (state.settings.scriptUrl) {
+    sub.textContent = "Đã cài link Drive";
+  } else {
+    sub.textContent = "Đang lưu tạm trên máy";
+  }
+}
+
+// === SPEECH SYNTHESIS (iOS SAFE) ===
+function unlockSpeech() {
+  if (!window.speechSynthesis) return;
+  try {
+    const u = new SpeechSynthesisUtterance("");
+    u.volume = 0;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function speakText(text, customRate) {
+  if (!text || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = customRate || Number(state.settings.rate) || 0.9;
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = voices.find(v => /Samantha|Daniel|Alex|Google US English/i.test(v.name) && v.lang.startsWith("en"))
+    || voices.find(v => v.lang === "en-US")
+    || voices.find(v => v.lang.startsWith("en"));
+  if (preferred) u.voice = preferred;
+  window.speechSynthesis.speak(u);
+}
+
+// === GOOGLE DRIVE / APPS SCRIPT SYNC ===
+async function callAppsScript(action, data = null) {
+  const url = (state.settings.scriptUrl || "").trim();
+  const token = (state.settings.secretToken || "").trim();
+  if (!url || !token) return { ok: false, skipped: true };
+
+  // Dùng text/plain để tránh lỗi CORS preflight trên Safari iPhone với Apps Script
+  const res = await fetch(url, {
+    method: "POST",
+    redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ token, action, data })
+  });
+  return await res.json();
+}
+
+async function syncFromDrive(silent = false) {
+  const url = (state.settings.scriptUrl || "").trim();
+  const token = (state.settings.secretToken || "").trim();
+  if (!url || !token) {
+    if (!silent) showToast("Vui lòng nhập URL Apps Script và Mã bảo mật", true);
+    return false;
+  }
+  try {
+    if (!silent) showToast("Đang đồng bộ với Google Drive...");
+    const res = await fetch(`${url}?action=sync_all&token=${encodeURIComponent(token)}`, { redirect: "follow" });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "Đồng bộ thất bại");
+
+    state.mistakes = json.mistakes || [];
+    state.vocabulary = json.vocabulary || [];
+    state.sessions = json.sessions || [];
+    const now = new Date();
+    state.lastSync = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")} ${now.getDate()}/${now.getMonth()+1}`;
+    saveLocalState();
+    updateHeaderStatus();
+    renderMistakes();
+    renderVocab();
+    renderSessionHistory();
+    renderQuickStatus();
+    if (!silent) showToast("Đồng bộ Google Drive thành công!");
+    return true;
+  } catch (err) {
+    if (!silent) showToast("Lỗi đồng bộ Drive: " + err.message, true);
+    return false;
+  }
+}
+
+// === GEMINI API ===
+async function callGemini(promptText, audioObj = null) {
+  const apiKey = (state.settings.apiKey || "").trim();
+  const model = (state.settings.model || "gemini-2.5-flash").trim();
+  if (!apiKey) {
+    showToast("Vui lòng dán Gemini API Key ở tab Cài đặt trước", true);
+    throw new Error("Thiếu Gemini API Key");
+  }
+
+  const parts = [{ text: promptText }];
+  if (audioObj && audioObj.base64) {
+    parts.push({ inlineData: { mimeType: audioObj.mimeType, data: audioObj.base64 } });
+  }
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0.65
+      }
+    })
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    const msg = (data && data.error && data.error.message) ? data.error.message : ("HTTP " + res.status);
+    if (res.status === 429) throw new Error("Hết hạn mức miễn phí tạm thời, thử lại sau 1 phút.");
+    throw new Error(msg);
+  }
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+  return JSON.parse(cleaned);
+}
+
+// === TAB 1: SPEAKING TUTOR ===
+function renderTopicChips() {
+  const box = document.getElementById("topicChips");
+  box.innerHTML = PRESET_TOPICS.map(t =>
+    `<button class="chip ${t === selectedTopic ? 'active' : ''}" onclick="selectTopic('${escapeHtml(t)}', this)">${escapeHtml(t)}</button>`
+  ).join("");
+}
+
+function selectTopic(topic, el) {
+  selectedTopic = topic;
+  document.getElementById("customTopic").value = "";
+  document.querySelectorAll("#topicChips .chip").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+}
+
+function renderQuickStatus() {
+  const card = document.getElementById("quickStatusCard");
+  const due = getDueVocab().length;
+  const prio = state.mistakes.filter(m => m.TrangThai !== "DaSua" && Number(m.SoLanMac || 1) >= 2).length;
+  if (!state.settings.apiKey) {
+    card.style.display = "block";
+    card.innerHTML = `<div class="row-between"><div><strong>Cần thiết lập ban đầu</strong><div class="field-hint">Dán Gemini API Key và Link Google Drive để bắt đầu.</div></div><button class="btn btn-soft btn-sm" onclick="switchTab('settings', document.querySelectorAll('.tab-btn')[3])">Cài đặt</button></div>`;
+  } else if (due > 0 || prio > 0) {
+    card.style.display = "block";
+    card.innerHTML = `<div class="section-label">Nhắc nhở hôm nay</div><div style="font-size:14px;line-height:1.5;">• Có <b>${due} từ vựng</b> đến lịch ôn tập.<br>• Có <b>${prio} lỗi hay lặp lại</b> cần ưu tiên sửa.</div>`;
+  } else {
+    card.style.display = "none";
+  }
+}
+
+function getPriorityMistakesText() {
+  if (!document.getElementById("chkInjectMistakes").checked) return "Không có.";
+  const list = state.mistakes
+    .filter(m => m.TrangThai !== "DaSua")
+    .sort((a, b) => Number(b.SoLanMac || 1) - Number(a.SoLanMac || 1))
+    .slice(0, 3);
+  if (!list.length) return "Chưa có lỗi cũ.";
+  return list.map(m => `- [${m.LoaiLoi}] hay sai "${m.CauSai}" -> đúng là "${m.CauDung}"`).join("\n");
+}
+
+async function startSession() {
+  if (isBusy) return;
+  if (!state.settings.apiKey) {
+    showToast("Hãy nhập Gemini API Key trong tab Cài đặt trước", true);
+    switchTab("settings", document.querySelectorAll(".tab-btn")[3]);
+    return;
+  }
+  unlockSpeech();
+  const custom = document.getElementById("customTopic").value.trim();
+  const topic = custom || selectedTopic;
+  selectedTopic = topic;
+
+  sessionActive = true;
+  chatHistory = [];
+  sessionMistakes = [];
+  turnCount = 0;
+
+  document.getElementById("setupPanel").style.display = "none";
+  document.getElementById("speakDock").style.display = "block";
+  document.getElementById("btnNewSession").style.display = "inline-flex";
+  document.getElementById("btnSaveSession").style.display = "none";
+  document.getElementById("chatMessages").innerHTML = "";
+
+  setBusy(true, "Gia sư đang chuẩn bị câu mở đầu...");
+  try {
+    const prompt = `Bạn là Gia sư tiếng Anh thân thiện cho người Việt.
+Trình độ người học: ${state.settings.level}.
+Chủ đề hội thoại: "${topic}".
+Lỗi người học hay mắc cần khéo léo lồng ghép để luyện:
+${getPriorityMistakesText()}
+
+Hãy mở đầu cuộc hội thoại bằng 1 lời chào ngắn và 1 câu hỏi tiếng Anh đơn giản, tự nhiên (tối đa 2 câu ngắn) để người học dễ trả lời.
+Trả về JSON đúng cấu trúc:
+{
+  "ai_reply_en": "câu tiếng Anh của gia sư",
+  "ai_reply_vi": "bản dịch tiếng Việt tự nhiên",
+  "reply_hints": ["Khung gợi ý trả lời 1 có chỗ trống ___", "Khung gợi ý trả lời 2 có chỗ trống ___"]
+}`;
+    const res = await callGemini(prompt);
+    removeLoading();
+    appendAiMessage(res);
+    speakText(res.ai_reply_en);
+  } catch (err) {
+    removeLoading();
+    showToast("Lỗi AI: " + err.message, true);
+    resetSession();
+  } finally {
+    setBusy(false);
+  }
+}
+
+function resetSession() {
+  if (mediaRecorder && mediaRecorder.state === "recording") stopRecording(true);
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  sessionActive = false;
+  chatHistory = [];
+  sessionMistakes = [];
+  turnCount = 0;
+  document.getElementById("setupPanel").style.display = "block";
+  document.getElementById("speakDock").style.display = "none";
+  document.getElementById("btnNewSession").style.display = "none";
+  document.getElementById("btnSaveSession").style.display = "none";
+  document.getElementById("chatMessages").innerHTML = "";
+  renderQuickStatus();
+}
+
+function appendAiMessage(data) {
+  const idx = chatHistory.length;
+  chatHistory.push({ role: "ai", en: data.ai_reply_en || "", vi: data.ai_reply_vi || "", hints: data.reply_hints || [] });
+  const container = document.getElementById("chatMessages");
+  const div = document.createElement("div");
+  div.className = "msg-ai";
+  const hintsHtml = (data.reply_hints || []).map(h =>
+    `<div class="hint-item"><span>${escapeHtml(h)}</span><button class="btn btn-sm btn-soft" onclick="speakText('${escapeHtml(h).replace(/'/g, "\\'")}', 0.85)">🔊</button></div>`
+  ).join("");
+
+  div.innerHTML = `
+    <div class="msg-ai-en">${escapeHtml(data.ai_reply_en)}</div>
+    <div class="lifelines">
+      <button class="lifeline-btn" onclick="speakText(chatHistory[${idx}].en)">🔊 Nghe</button>
+      <button class="lifeline-btn" onclick="speakText(chatHistory[${idx}].en, 0.72)">🐢 0.75x</button>
+      <button class="lifeline-btn" onclick="toggleExtra('vi-${idx}', this)">🇻🇳 Dịch</button>
+      <button class="lifeline-btn" onclick="toggleExtra('hint-${idx}', this)">💡 Gợi ý</button>
+    </div>
+    <div class="extra-box" id="vi-${idx}" style="display:none;">${escapeHtml(data.ai_reply_vi)}</div>
+    <div class="extra-box" id="hint-${idx}" style="display:none;">
+      <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;">GỢI Ý TRẢ LỜI (chọn 1 khung để nói):</div>
+      ${hintsHtml || "Hãy trả lời ngắn gọn bằng 1-2 câu."}
+    </div>
+  `;
+  container.appendChild(div);
+  scrollChatBottom();
+}
+
+function toggleExtra(id, btn) {
+  const el = document.getElementById(id);
+  const open = el.style.display === "none";
+  el.style.display = open ? "block" : "none";
+  btn.classList.toggle("on", open);
+  scrollChatBottom();
+}
+
+function appendUserFeedback(res) {
+  const idx = chatHistory.length;
+  chatHistory.push({ role: "user", en: res.transcript || "", fb: res });
+  const container = document.getElementById("chatMessages");
+  const wrap = document.createElement("div");
+  wrap.className = "msg-user-wrap";
+
+  const errs = Array.isArray(res.grammar_errors) ? res.grammar_errors : [];
+  errs.forEach(e => {
+    if (e && e.wrong && e.right) {
+      sessionMistakes.push({
+        LoaiLoi: e.type || "Ngữ pháp",
+        CauSai: e.wrong,
+        CauDung: e.right,
+        GiaiThich: e.explanation || ""
+      });
+    }
+  });
+  if (res.pronunciation_issue && res.pronunciation_issue.wrong) {
+    sessionMistakes.push({
+      LoaiLoi: "Phát âm",
+      CauSai: res.pronunciation_issue.wrong,
+      CauDung: res.pronunciation_issue.right || res.pronunciation_issue.wrong,
+      GiaiThich: res.pronunciation_issue.explanation || res.pronunciation_feedback || ""
+    });
+  }
+
+  const errHtml = errs.length
+    ? errs.map(e => `<div style="margin-bottom:5px;">• <span class="err-wrong">${escapeHtml(e.wrong)}</span> → <span class="err-right">${escapeHtml(e.right)}</span><br><span style="color:var(--muted);font-size:12.5px;">${escapeHtml(e.explanation)}</span></div>`).join("")
+    : `<div style="color:#1F8B3C;font-weight:600;">Rất tốt! Câu trả lời không có lỗi ngữ pháp đáng kể.</div>`;
+
+  const vocabObj = res.suggested_vocab && res.suggested_vocab.word ? res.suggested_vocab : null;
+
+  wrap.innerHTML = `
+    <div class="msg-user">${escapeHtml(res.transcript || "(Âm thanh)")}</div>
+    <div class="feedback-card">
+      <div class="fb-row">
+        <div class="fb-title">🎙️ Nhận xét phát âm</div>
+        <div>${escapeHtml(res.pronunciation_feedback || "Không áp dụng cho tin nhắn chữ.")}</div>
+      </div>
+      <div class="fb-row">
+        <div class="fb-title">✏️ Ngữ pháp & Cách dùng từ</div>
+        ${errHtml}
+      </div>
+      <div class="fb-row">
+        <div class="fb-title">✨ Cách nói tự nhiên hơn</div>
+        <div class="nat-box">${escapeHtml(res.natural_version || "")}</div>
+        <div class="nat-actions">
+          <button class="btn btn-sm btn-soft" onclick="speakText(chatHistory[${idx}].fb.natural_version, 0.85)">🔊 Nghe mẫu</button>
+          <button class="btn btn-sm btn-outline" onclick="quickSaveFromTurn(${idx}, false)">+ Lưu câu này</button>
+          ${vocabObj ? `<button class="btn btn-sm btn-outline" onclick="quickSaveFromTurn(${idx}, true)">+ Lưu cụm "${escapeHtml(vocabObj.word)}"</button>` : ""}
+        </div>
+      </div>
+    </div>
+  `;
+  container.appendChild(wrap);
+  scrollChatBottom();
+}
+
+function quickSaveFromTurn(idx, isSuggestedVocab) {
+  const fb = chatHistory[idx]?.fb;
+  if (!fb) return;
+  if (isSuggestedVocab && fb.suggested_vocab) {
+    openVocabModal({
+      TuHoacCum: fb.suggested_vocab.word,
+      PhienAm: fb.suggested_vocab.phonetic || "",
+      NghiaTV: fb.suggested_vocab.meaning_vi || "",
+      ViDu: fb.suggested_vocab.example || fb.natural_version || "",
+      ChuDe: selectedTopic
+    });
+  } else {
+    openVocabModal({
+      TuHoacCum: fb.natural_version || "",
+      PhienAm: "",
+      NghiaTV: fb.natural_version_vi || "",
+      ViDu: fb.natural_version || "",
+      ChuDe: selectedTopic
+    });
+  }
+}
+
+// === RECORDING (iOS SAFARI COMPATIBLE) ===
+async function toggleRecording() {
+  if (isBusy) return;
+  unlockSpeech();
+  if (mediaRecorder && mediaRecorder.state === "recording") {
+    stopRecording(false);
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showToast("Trình duyệt không hỗ trợ ghi âm hoặc trang chưa chạy HTTPS.", true);
+    return;
+  }
+  try {
+    recordStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    let mimeType = "";
+    const candidates = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/aac"];
+    for (const c of candidates) {
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c)) {
+        mimeType = c; break;
+      }
+    }
+    audioChunks = [];
+    mediaRecorder = mimeType ? new MediaRecorder(recordStream, { mimeType }) : new MediaRecorder(recordStream);
+    mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = async () => {
+      const cancelled = mediaRecorder._cancelled;
+      const usedMime = (mediaRecorder.mimeType || mimeType || "audio/mp4").split(";")[0];
+      if (recordStream) recordStream.getTracks().forEach(t => t.stop());
+      recordStream = null;
+      clearInterval(recordTimer);
+      resetMicUI();
+      if (cancelled || audioChunks.length === 0) return;
+
+      const blob = new Blob(audioChunks, { type: usedMime });
+      if (blob.size < 1200) {
+        showToast("Đoạn ghi âm quá ngắn, hãy nói lại nhé.", true);
+        return;
+      }
+      const base64 = await blobToBase64(blob);
+      await processUserTurn({ audioObj: { mimeType: usedMime, base64 } });
+    };
+
+    mediaRecorder._cancelled = false;
+    mediaRecorder.start();
+    recordSeconds = 0;
+    const btn = document.getElementById("micBtn");
+    btn.classList.add("recording");
+    document.getElementById("micLabel").textContent = "Đang nghe... Bấm để gửi (0s)";
+    recordTimer = setInterval(() => {
+      recordSeconds++;
+      document.getElementById("micLabel").textContent = `Đang nghe... Bấm để gửi (${recordSeconds}s)`;
+      if (recordSeconds >= 45) stopRecording(false);
+    }, 1000);
+  } catch (err) {
+    showToast("Không mở được micro. Hãy cấp quyền Micro cho Safari.", true);
+  }
+}
+
+function stopRecording(cancel = false) {
+  if (mediaRecorder && mediaRecorder.state === "recording") {
+    mediaRecorder._cancelled = cancel;
+    mediaRecorder.stop();
+  }
+}
+
+function resetMicUI() {
+  document.getElementById("micBtn").classList.remove("recording");
+  document.getElementById("micLabel").textContent = "Bấm để nói (tối đa 45s)";
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(String(reader.result || "").split(",")[1] || "");
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function sendTextTurn() {
+  if (isBusy) return;
+  const input = document.getElementById("textReplyInput");
+  const text = input.value.trim();
+  if (!text) return;
+  unlockSpeech();
+  input.value = "";
+  await processUserTurn({ textInput: text });
+}
+
+async function processUserTurn({ audioObj = null, textInput = "" }) {
+  setBusy(true, audioObj ? "Gia sư đang nghe và nhận xét phát âm..." : "Gia sư đang sửa bài và phản hồi...");
+  const recentHistory = chatHistory.slice(-6).map(m => `${m.role === "ai" ? "Tutor" : "User"}: ${m.en}`).join("\n");
+
+  const prompt = `Bạn là Gia sư tiếng Anh cho người Việt.
+Trình độ: ${state.settings.level}.
+Chủ đề: "${selectedTopic}".
+Lịch sử 6 lượt gần nhất:
+${recentHistory}
+
+Lỗi người học hay mắc cần lưu ý:
+${getPriorityMistakesText()}
+
+${audioObj
+  ? "Người học vừa trả lời bằng ĐOẠN GHI ÂM đính kèm. Hãy nghe kỹ giọng thật của họ (họ có thể nói chen tiếng Việt nếu bí từ). Chép lại chính xác những gì họ nói và nhận xét phát âm (độ rõ, âm cuối /s/ /t/ /ed/, trọng âm)."
+  : `Người học vừa trả lời bằng VĂN BẢN: "${textInput}" (có thể chen tiếng Việt nếu bí từ).`}
+
+Yêu cầu trả lời (giải thích hoàn toàn bằng tiếng Việt ngắn gọn, khích lệ):
+- Chỉ bắt tối đa 1-2 lỗi ngữ pháp/dùng từ quan trọng nhất (không bới quá nhiều).
+- Đưa ra 1 câu tiếng Anh tự nhiên hơn (natural_version) kèm nghĩa tiếng Việt.
+- Gợi ý 1 cụm từ hữu ích rút ra từ lượt này để lưu ôn tập.
+- Viết câu phản hồi tiếp theo của Gia sư (tối đa 2 câu tiếng Anh dễ hiểu, chủ động đặt câu hỏi nối tiếp) + bản dịch tiếng Việt + 2 khung gợi ý trả lời.
+
+Trả về JSON ĐÚNG cấu trúc:
+{
+  "transcript": "câu người học đã nói hoặc gõ",
+  "pronunciation_feedback": "nhận xét phát âm bằng tiếng Việt (nếu là văn bản thì ghi 'Gửi bằng văn bản — thử bấm micro ở lượt sau để luyện phát âm nhé!')",
+  "pronunciation_issue": { "wrong": "từ phát âm chưa rõ (hoặc rỗng nếu ổn)", "right": "từ + phiên âm đơn giản", "explanation": "mẹo đọc ngắn" },
+  "grammar_errors": [
+    { "type": "Ngữ pháp hoặc Cách diễn đạt", "wrong": "chỗ sai", "right": "chỗ đúng", "explanation": "giải thích ngắn vì sao sai" }
+  ],
+  "natural_version": "1 câu tiếng Anh tự nhiên nhất",
+  "natural_version_vi": "nghĩa tiếng Việt của câu tự nhiên",
+  "suggested_vocab": { "word": "cụm từ hay", "phonetic": "/phiên âm/", "meaning_vi": "nghĩa tiếng Việt", "example": "câu ví dụ ngắn" },
+  "ai_reply_en": "câu phản hồi và câu hỏi tiếp theo của gia sư",
+  "ai_reply_vi": "bản dịch tiếng Việt",
+  "reply_hints": ["Khung gợi ý 1 ___", "Khung gợi ý 2 ___"]
+}`;
+
+  try {
+    const res = await callGemini(prompt, audioObj);
+    removeLoading();
+    turnCount++;
+    document.getElementById("btnSaveSession").style.display = "inline-flex";
+    appendUserFeedback(res);
+    appendAiMessage(res);
+    speakText(res.ai_reply_en);
+  } catch (err) {
+    removeLoading();
+    showToast("Lỗi xử lý: " + err.message, true);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function endAndSaveSession() {
+  if (turnCount === 0) return;
+  const btn = document.getElementById("btnSaveSession");
+  btn.disabled = true;
+  btn.textContent = "Đang lưu...";
+
+  const summary = `Hoàn thành ${turnCount} lượt nói chủ đề "${selectedTopic}". Ghi nhận ${sessionMistakes.length} lỗi cần ôn.`;
+  const payload = {
+    Ngay: getTodayStr(),
+    ChuDe: selectedTopic,
+    SoLuotNoi: turnCount,
+    TomTatNhanXet: summary,
+    mistakes: sessionMistakes,
+    vocabulary: []
+  };
+
+  try {
+    const res = await callAppsScript("save_session", payload);
+    if (res && res.ok) {
+      state.mistakes = res.mistakes || state.mistakes;
+      state.vocabulary = res.vocabulary || state.vocabulary;
+      state.sessions = res.sessions || state.sessions;
+      const now = new Date();
+      state.lastSync = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")} ${now.getDate()}/${now.getMonth()+1}`;
+      saveLocalState();
+      updateHeaderStatus();
+      showToast(`Đã lưu buổi học & ${sessionMistakes.length} lỗi lên Google Drive!`);
+    } else {
+      // Fallback lưu máy nếu chưa cài Drive
+      state.sessions.push({ ID: "LOCAL_" + Date.now(), ...payload });
+      sessionMistakes.forEach(m => state.mistakes.push({ ID: "ERR_" + Date.now() + Math.random(), Ngay: getTodayStr(), ...m, SoLanMac: 1, TrangThai: "CanSua" }));
+      saveLocalState();
+      showToast("Đã lưu buổi học trên máy (chưa kết nối Drive).");
+    }
+    sessionMistakes = [];
+    btn.textContent = "Đã lưu ✓";
+  } catch (err) {
+    showToast("Lỗi lưu Drive: " + err.message, true);
+    btn.disabled = false;
+    btn.textContent = "Lưu buổi";
+  }
+}
+
+function setBusy(flag, msg = "") {
+  isBusy = flag;
+  document.getElementById("micBtn").disabled = flag;
+  if (flag && msg) {
+    const c = document.getElementById("chatMessages");
+    const d = document.createElement("div");
+    d.id = "loadingBubble";
+    d.className = "loading-dots";
+    d.textContent = "⏳ " + msg;
+    c.appendChild(d);
+    scrollChatBottom();
+  }
+}
+function removeLoading() {
+  const el = document.getElementById("loadingBubble");
+  if (el) el.remove();
+}
+function scrollChatBottom() {
+  const s = document.getElementById("chatScroll");
+  setTimeout(() => { s.scrollTop = s.scrollHeight; }, 60);
+}
+
+// === TAB 2: SỔ TAY LỖI SAI ===
+function setMistakeFilter(f, el) {
+  mistakeFilter = f;
+  document.querySelectorAll("#mistakeFilters .chip").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  renderMistakes();
+}
+
+function renderMistakes() {
+  const total = state.mistakes.length;
+  const prio = state.mistakes.filter(m => m.TrangThai !== "DaSua" && Number(m.SoLanMac || 1) >= 2).length;
+  const fixed = state.mistakes.filter(m => m.TrangThai === "DaSua").length;
+
+  document.getElementById("mistakeStats").innerHTML = `
+    <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-lbl">Tổng lỗi</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--danger);">${prio}</div><div class="stat-lbl">Ưu tiên sửa</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:var(--success);">${fixed}</div><div class="stat-lbl">Đã khắc phục</div></div>
+  `;
+
+  let list = [...state.mistakes].reverse();
+  if (mistakeFilter === "priority") {
+    list = list.filter(m => m.TrangThai !== "DaSua" && Number(m.SoLanMac || 1) >= 2);
+  } else if (mistakeFilter !== "all") {
+    list = list.filter(m => String(m.LoaiLoi || "").toLowerCase().includes(mistakeFilter.toLowerCase()));
+  }
+
+  const box = document.getElementById("mistakeList");
+  if (!list.length) {
+    box.innerHTML = `<div class="empty">Chưa có lỗi nào trong mục này.<br>Sau khi nói chuyện, bấm <b>Lưu buổi</b> để tự động lưu lỗi sai lên Google Drive.</div>`;
+    return;
+  }
+
+  box.innerHTML = list.map(m => {
+    const count = Number(m.SoLanMac || 1);
+    const isFixed = m.TrangThai === "DaSua";
+    return `
+      <div class="card" style="${isFixed ? 'opacity:0.65;' : ''}">
+        <div class="row-between" style="margin-bottom:8px;">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="badge b-blue">${escapeHtml(m.LoaiLoi || "Ngữ pháp")}</span>
+            <span class="badge ${count >= 2 ? 'b-red' : 'b-warn'}">Mắc ${count} lần</span>
+            ${isFixed ? '<span class="badge b-green">Đã sửa</span>' : ''}
+          </div>
+          <span style="font-size:11px;color:var(--muted);">${escapeHtml(m.Ngay || "")}</span>
+        </div>
+        <div style="font-size:14.5px;margin-bottom:4px;"><span class="err-wrong">${escapeHtml(m.CauSai)}</span></div>
+        <div style="font-size:15px;margin-bottom:6px;"><span class="err-right">${escapeHtml(m.CauDung)}</span></div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.4;">${escapeHtml(m.GiaiThich)}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-soft" onclick="speakText('${escapeHtml(m.CauDung).replace(/'/g, "\\'")}', 0.85)">🔊 Nghe đúng</button>
+          <button class="btn btn-sm btn-outline" onclick="toggleMistakeFixed('${escapeHtml(m.ID)}')">${isFixed ? '↺ Cần ôn lại' : '✓ Đánh dấu đã sửa'}</button>
+          <button class="btn btn-sm btn-danger-soft" onclick="deleteMistake('${escapeHtml(m.ID)}')">Xóa</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function toggleMistakeFixed(id) {
+  const item = state.mistakes.find(m => m.ID === id);
+  if (!item) return;
+  item.TrangThai = item.TrangThai === "DaSua" ? "CanSua" : "DaSua";
+  saveLocalState();
+  renderMistakes();
+  try { await callAppsScript("update_mistake_status", { ID: id, TrangThai: item.TrangThai }); } catch (e) {}
+}
+
+async function deleteMistake(id) {
+  state.mistakes = state.mistakes.filter(m => m.ID !== id);
+  saveLocalState();
+  renderMistakes();
+  try { await callAppsScript("delete_mistake", { ID: id }); } catch (e) {}
+}
+
+// === TAB 3: TỪ VỰNG & SRS ===
+function getDueVocab() {
+  const today = getTodayStr();
+  return state.vocabulary.filter(v => !v.NgayOnTiep || String(v.NgayOnTiep) <= today);
+}
+
+function setVocabMode(mode) {
+  vocabMode = mode;
+  document.getElementById("vModeReview").classList.toggle("active", mode === "review");
+  document.getElementById("vModeAll").classList.toggle("active", mode === "all");
+  document.getElementById("vocabReviewArea").style.display = mode === "review" ? "block" : "none";
+  document.getElementById("vocabAllArea").style.display = mode === "all" ? "block" : "none";
+  renderVocab();
+}
+
+function renderVocab() {
+  const due = getDueVocab();
+  document.getElementById("dueCount").textContent = due.length;
+  document.getElementById("totalVocabCount").textContent = state.vocabulary.length;
+  if (vocabMode === "review") renderVocabReview(due);
+  else renderVocabAll();
+}
+
+function renderVocabReview(due) {
+  const box = document.getElementById("vocabReviewArea");
+  if (!due.length) {
+    box.innerHTML = `<div class="card empty">🎉 Bạn đã hoàn thành toàn bộ từ vựng cần ôn hôm nay!<br><br><button class="btn btn-soft btn-sm" onclick="openVocabModal()">+ Thêm từ vựng mới</button></div>`;
+    return;
+  }
+  const v = due[0];
+  box.innerHTML = `
+    <div style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:8px;">
+      Còn <b>${due.length}</b> thẻ cần ôn • Chạm vào thẻ để lật xem nghĩa
+    </div>
+    <div class="flashcard" onclick="flipFlashcard()">
+      <span class="badge b-blue" style="margin-bottom:10px;">${escapeHtml(v.ChuDe || "Chung")}</span>
+      <div class="fc-word">${escapeHtml(v.TuHoacCum)}</div>
+      ${v.PhienAm ? `<div class="fc-phon">${escapeHtml(v.PhienAm)}</div>` : ""}
+      <button class="btn btn-soft btn-sm" onclick="event.stopPropagation();speakText('${escapeHtml(v.TuHoacCum).replace(/'/g, "\\'")}', 0.85)">🔊 Nghe phát âm</button>
+      ${flashcardFlipped ? `
+        <div class="fc-back">
+          <div class="fc-meaning">${escapeHtml(v.NghiaTV)}</div>
+          ${v.ViDu ? `<div class="fc-example">"${escapeHtml(v.ViDu)}"</div><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="event.stopPropagation();speakText('${escapeHtml(v.ViDu).replace(/'/g, "\\'")}', 0.85)">🔊 Nghe câu ví dụ</button>` : ""}
+        </div>
+      ` : `<div style="margin-top:18px;font-size:12.5px;color:var(--muted);">Chạm để xem đáp án</div>`}
+    </div>
+    ${flashcardFlipped ? `
+      <div class="srs-btns">
+        <button class="btn btn-danger-soft" onclick="rateVocab('${escapeHtml(v.ID)}', 'again')">Quên<br><small>1 ngày</small></button>
+        <button class="btn" style="background:var(--warn-soft);color:#B25E00;" onclick="rateVocab('${escapeHtml(v.ID)}', 'good')">Hơi nhớ<br><small>3 ngày</small></button>
+        <button class="btn" style="background:var(--success-soft);color:#1F8B3C;" onclick="rateVocab('${escapeHtml(v.ID)}', 'easy')">Thuộc<br><small>${nextEasyDays(v.CapDoSRS)} ngày</small></button>
+      </div>
+    ` : ""}
+  `;
+}
+
+function nextEasyDays(level) {
+  const lv = Number(level || 0);
+  if (lv <= 1) return 7;
+  if (lv === 2) return 14;
+  return 30;
+}
+
+function flipFlashcard() {
+  flashcardFlipped = !flashcardFlipped;
+  renderVocabReview(getDueVocab());
+}
+
+async function rateVocab(id, rating) {
+  const item = state.vocabulary.find(v => v.ID === id);
+  if (!item) return;
+  let newLv = Number(item.CapDoSRS || 0);
+  let days = 1;
+  if (rating === "again") { newLv = 0; days = 1; }
+  else if (rating === "good") { newLv = 1; days = 3; }
+  else { days = nextEasyDays(newLv); newLv = Math.min(newLv + 1, 4); }
+
+  item.CapDoSRS = newLv;
+  item.NgayOnTiep = getTodayStr(days);
+  flashcardFlipped = false;
+  saveLocalState();
+  renderVocab();
+  showToast(`Đã hẹn ôn lại sau ${days} ngày`);
+  try { await callAppsScript("update_vocab_srs", { ID: id, CapDoSRS: newLv, NgayOnTiep: item.NgayOnTiep }); } catch (e) {}
+}
+
+function renderVocabAll() {
+  const q = (document.getElementById("vocabSearch").value || "").trim().toLowerCase();
+  const list = [...state.vocabulary].reverse().filter(v =>
+    !q || String(v.TuHoacCum || "").toLowerCase().includes(q) || String(v.NghiaTV || "").toLowerCase().includes(q)
+  );
+  const box = document.getElementById("vocabList");
+  if (!list.length) {
+    box.innerHTML = `<div class="empty">Chưa có từ vựng nào. Bấm <b>+ Thêm từ</b> hoặc lưu trực tiếp trong lúc luyện nói.</div>`;
+    return;
+  }
+  box.innerHTML = list.map(v => `
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <strong style="font-size:15.5px;">${escapeHtml(v.TuHoacCum)}</strong>
+          <span style="font-size:12px;color:var(--muted);margin-left:5px;">${escapeHtml(v.PhienAm || "")}</span>
+        </div>
+        <span class="badge b-blue">Ôn: ${escapeHtml(v.NgayOnTiep || "Hôm nay")}</span>
+      </div>
+      <div style="font-size:14px;color:var(--primary);margin:4px 0;">${escapeHtml(v.NghiaTV)}</div>
+      ${v.ViDu ? `<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">${escapeHtml(v.ViDu)}</div>` : ""}
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm btn-soft" onclick="speakText('${escapeHtml(v.TuHoacCum).replace(/'/g, "\\'")}', 0.85)">🔊 Nghe</button>
+        <button class="btn btn-sm btn-danger-soft" onclick="deleteVocab('${escapeHtml(v.ID)}')">Xóa</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openVocabModal(prefill = {}) {
+  document.getElementById("vWord").value = prefill.TuHoacCum || "";
+  document.getElementById("vPhon").value = prefill.PhienAm || "";
+  document.getElementById("vMean").value = prefill.NghiaTV || "";
+  document.getElementById("vEx").value = prefill.ViDu || "";
+  document.getElementById("vTopic").value = prefill.ChuDe || "Chung";
+  document.getElementById("vocabModal").classList.add("open");
+}
+
+function closeVocabModal() {
+  document.getElementById("vocabModal").classList.remove("open");
+}
+
+async function submitNewVocab() {
+  const word = document.getElementById("vWord").value.trim();
+  const mean = document.getElementById("vMean").value.trim();
+  if (!word || !mean) {
+    showToast("Vui lòng nhập từ tiếng Anh và nghĩa tiếng Việt", true);
+    return;
+  }
+  const newItem = {
+    ID: "VOC_" + Date.now(),
+    TuHoacCum: word,
+    PhienAm: document.getElementById("vPhon").value.trim(),
+    NghiaTV: mean,
+    ViDu: document.getElementById("vEx").value.trim(),
+    ChuDe: document.getElementById("vTopic").value.trim() || "Chung",
+    CapDoSRS: 0,
+    NgayOnTiep: getTodayStr()
+  };
+  state.vocabulary.push(newItem);
+  saveLocalState();
+  closeVocabModal();
+  renderVocab();
+  showToast("Đã lưu từ vựng!");
+
+  try {
+    const res = await callAppsScript("add_vocab", newItem);
+    if (res && res.ok && res.item && res.item.ID) {
+      newItem.ID = res.item.ID;
+      saveLocalState();
+    }
+  } catch (e) {}
+}
+
+async function deleteVocab(id) {
+  state.vocabulary = state.vocabulary.filter(v => v.ID !== id);
+  saveLocalState();
+  renderVocab();
+  try { await callAppsScript("delete_vocab", { ID: id }); } catch (e) {}
+}
+
+// === TAB 4: CÀI ĐẶT ===
+function fillSettingsForm() {
+  document.getElementById("setApiKey").value = state.settings.apiKey || "";
+  document.getElementById("setModel").value = state.settings.model || "gemini-2.5-flash";
+  document.getElementById("setScriptUrl").value = state.settings.scriptUrl || "";
+  document.getElementById("setSecretToken").value = state.settings.secretToken || "";
+  document.getElementById("setLevel").value = state.settings.level;
+  document.getElementById("setRate").value = String(state.settings.rate || 0.9);
+}
+
+async function saveSettings(doSync) {
+  state.settings.apiKey = document.getElementById("setApiKey").value.trim();
+  state.settings.model = document.getElementById("setModel").value.trim() || "gemini-2.5-flash";
+  state.settings.scriptUrl = document.getElementById("setScriptUrl").value.trim();
+  state.settings.secretToken = document.getElementById("setSecretToken").value.trim();
+  state.settings.level = document.getElementById("setLevel").value;
+  state.settings.rate = Number(document.getElementById("setRate").value || 0.9);
+  saveLocalState();
+  updateHeaderStatus();
+  renderQuickStatus();
+  if (doSync) await syncFromDrive(false);
+  else showToast("Đã lưu cài đặt!");
+}
+
+function renderSessionHistory() {
+  const box = document.getElementById("sessionHistoryList");
+  const list = [...state.sessions].reverse().slice(0, 5);
+  if (!list.length) {
+    box.innerHTML = `<div class="field-hint">Chưa có buổi học nào được lưu.</div>`;
+    return;
+  }
+  box.innerHTML = list.map(s => `
+    <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13.5px;">
+      <div class="row-between"><strong>${escapeHtml(s.ChuDe || "Luyện nói")}</strong><span style="font-size:11px;color:var(--muted);">${escapeHtml(s.Ngay || "")}</span></div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${escapeHtml(s.TomTatNhanXet || (s.SoLuotNoi + " lượt nói"))}</div>
+    </div>
+  `).join("");
+}
+
+init();
+</script>
+</body>
+</html>

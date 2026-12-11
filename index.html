@@ -85,6 +85,7 @@
       border: 1px solid var(--border); background: #FAFAFC;
       font-size: 15px; font-family: inherit; color: var(--text); outline: none;
     }
+    textarea { resize: vertical; line-height: 1.45; }
     input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
@@ -186,10 +187,10 @@
       box-shadow: 0 4px 16px rgba(0,0,0,0.06); margin-bottom: 14px;
       cursor: pointer; border: 1px solid var(--border);
     }
-    .fc-word { font-size: 24px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
-    .fc-phon { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+    .fc-word { font-size: 21px; font-weight: 800; color: var(--text); margin-bottom: 6px; line-height: 1.35; }
+    .fc-phon { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; word-break: break-word; }
     .fc-back { width: 100%; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 12px; }
-    .fc-meaning { font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+    .fc-meaning { font-size: 17px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
     .fc-example { font-size: 14px; color: var(--text); font-style: italic; line-height: 1.45; }
     .srs-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
@@ -218,8 +219,13 @@
       border-radius: 20px 20px 0 0; padding: 18px 16px calc(20px + var(--safe-bottom));
       max-height: 88dvh; overflow-y: auto;
     }
-    .word-input-row { display: flex; gap: 8px; align-items: stretch; }
-    .word-input-row input { flex: 1; }
+    .word-input-row { display: flex; gap: 8px; align-items: flex-start; }
+    .word-input-row textarea { flex: 1; }
+    .grammar-note {
+      display: none; margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+      background: var(--warn-soft); color: #7A4100; font-size: 12.5px; line-height: 1.45;
+      border-left: 3px solid var(--warn);
+    }
     .toast {
       position: fixed; top: calc(14px + var(--safe-top)); left: 50%; transform: translateX(-50%);
       background: #1C1C1E; color: #fff; padding: 10px 16px; border-radius: 24px;
@@ -388,17 +394,18 @@
       <button class="btn btn-sm btn-outline" onclick="closeVocabModal()">Đóng</button>
     </div>
     <div class="field">
-      <label>Từ hoặc cụm câu tiếng Anh *</label>
+      <label>Từ, câu hoặc đoạn hội thoại tiếng Anh *</label>
       <div class="word-input-row">
-        <input type="text" id="vWord" placeholder="VD: communication" />
+        <textarea id="vWord" rows="2" placeholder="VD: It was obvious during this morning meeting"></textarea>
         <button class="btn btn-soft" id="btnAutoFill" onclick="autoFillVocab(false)" style="white-space:nowrap;">✨ AI tự điền</button>
       </div>
-      <div class="field-hint">Chỉ cần gõ từ tiếng Anh rồi bấm <b>✨ AI tự điền</b>, sau đó bạn có thể sửa lại bất kỳ ô nào trước khi lưu.</div>
+      <div id="grammarNoteBox" class="grammar-note"></div>
+      <div class="field-hint">Bấm <b>✨ AI tự điền</b> để AI tự chuẩn hóa ngữ pháp (nếu cần) và phiên âm IPA toàn bộ câu.</div>
     </div>
-    <div class="field"><label>Phiên âm</label><input type="text" id="vPhon" placeholder="/kəˌmjuː.nɪˈkeɪ.ʃən/" /></div>
-    <div class="field"><label>Nghĩa tiếng Việt *</label><input type="text" id="vMean" placeholder="VD: sự giao tiếp, trao đổi thông tin" /></div>
-    <div class="field"><label>Câu ví dụ</label><input type="text" id="vEx" placeholder="VD: Good communication helps the team work faster." /></div>
-    <div class="field"><label>Chủ đề</label><input type="text" id="vTopic" placeholder="Công việc / Hằng ngày" /></div>
+    <div class="field"><label>Phiên âm IPA (toàn câu)</label><textarea id="vPhon" rows="2" placeholder="/ɪt wəz ˈɑːb.vi.əs ˈdʊr.ɪŋ ðɪs ˈmɔːr.nɪŋz ˈmiː.tɪŋ/"></textarea></div>
+    <div class="field"><label>Nghĩa tiếng Việt *</label><input type="text" id="vMean" placeholder="VD: Điều đó đã thể hiện rõ trong cuộc họp sáng nay" /></div>
+    <div class="field"><label>Câu ví dụ / Phản hồi mẫu</label><textarea id="vEx" rows="2" placeholder="VD: Let's set up a quick sync to align both teams."></textarea></div>
+    <div class="field"><label>Chủ đề</label><input type="text" id="vTopic" placeholder="Công việc / Cuộc họp" /></div>
     <button class="btn btn-primary" id="btnSaveVocab" style="width:100%;" onclick="submitNewVocab()">Lưu vào kho ôn tập</button>
   </div>
 </div>
@@ -440,6 +447,7 @@ let mistakeFilter = "all";
 let vocabMode = "review";
 let flashcardFlipped = false;
 let editingVocabId = null;
+let lastOriginalWord = "";
 
 let mediaRecorder = null;
 let audioChunks = [];
@@ -1258,14 +1266,14 @@ function renderVocabAll() {
   }
   box.innerHTML = list.map(v => `
     <div class="card">
-      <div class="row-between">
-        <div>
+      <div class="row-between" style="align-items:flex-start;">
+        <div style="flex:1;">
           <strong style="font-size:15.5px;">${escapeHtml(v.TuHoacCum)}</strong>
-          <span style="font-size:12px;color:var(--muted);margin-left:5px;">${escapeHtml(v.PhienAm || "")}</span>
+          ${v.PhienAm ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;word-break:break-word;">${escapeHtml(v.PhienAm)}</div>` : ""}
         </div>
-        <span class="badge b-blue">Ôn: ${escapeHtml(v.NgayOnTiep || "Hôm nay")}</span>
+        <span class="badge b-blue" style="white-space:nowrap;">Ôn: ${escapeHtml(v.NgayOnTiep || "Hôm nay")}</span>
       </div>
-      <div style="font-size:14px;color:var(--primary);margin:4px 0;">${escapeHtml(v.NghiaTV)}</div>
+      <div style="font-size:14px;color:var(--primary);margin:5px 0;">${escapeHtml(v.NghiaTV)}</div>
       ${v.ViDu ? `<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">${escapeHtml(v.ViDu)}</div>` : ""}
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn btn-sm btn-soft" data-speak="${escapeHtml(v.TuHoacCum)}" onclick="speakFromEl(this, 0.85)">🔊 Nghe</button>
@@ -1279,6 +1287,11 @@ function renderVocabAll() {
 
 function openVocabModal(prefill = {}, editId = null) {
   editingVocabId = editId;
+  lastOriginalWord = "";
+  const noteBox = document.getElementById("grammarNoteBox");
+  noteBox.style.display = "none";
+  noteBox.innerHTML = "";
+
   document.getElementById("vocabModalTitle").textContent = editId ? "Chỉnh sửa từ vựng" : "Thêm vào Kho từ vựng";
   document.getElementById("btnSaveVocab").textContent = editId ? "Cập nhật từ vựng" : "Lưu vào kho ôn tập";
   document.getElementById("vWord").value = prefill.TuHoacCum || "";
@@ -1300,10 +1313,18 @@ function closeVocabModal() {
   document.getElementById("vocabModal").classList.remove("open");
 }
 
+function restoreOriginalWord() {
+  if (!lastOriginalWord) return;
+  document.getElementById("vWord").value = lastOriginalWord;
+  const noteBox = document.getElementById("grammarNoteBox");
+  noteBox.style.display = "none";
+  showToast("Đã khôi phục câu gốc ban đầu.");
+}
+
 async function autoFillVocab(fromSaveClick = false) {
-  const word = document.getElementById("vWord").value.trim();
-  if (!word) {
-    showToast("Hãy nhập từ hoặc cụm câu tiếng Anh trước", true);
+  const rawWord = document.getElementById("vWord").value.trim();
+  if (!rawWord) {
+    showToast("Hãy nhập từ, câu hoặc đoạn hội thoại tiếng Anh trước", true);
     return;
   }
   if (!state.settings.apiKey) {
@@ -1312,159 +1333,24 @@ async function autoFillVocab(fromSaveClick = false) {
   }
   const btn = document.getElementById("btnAutoFill");
   const saveBtn = document.getElementById("btnSaveVocab");
+  const noteBox = document.getElementById("grammarNoteBox");
   btn.disabled = true;
   saveBtn.disabled = true;
-  btn.textContent = "⏳ Đang tra...";
+  btn.textContent = "⏳ Đang xử lý...";
 
   try {
-    const prompt = `Bạn là từ điển tiếng Anh dành cho người Việt đi làm và giao tiếp hằng ngày.
-Hãy phân tích từ/cụm câu tiếng Anh sau: "${word}"
+    const prompt = `Bạn là giáo viên tiếng Anh chuyên sửa ngữ pháp và phiên âm IPA chuẩn Mỹ cho người Việt.
+Đầu vào của người học (có thể là 1 từ, 1 câu đầy đủ, hoặc 1 đoạn hội thoại ngắn):
+"${rawWord}"
+
+Nhiệm vụ bắt buộc:
+1. Kiểm tra ngữ pháp và độ tự nhiên của đầu vào. Nếu có lỗi ngữ pháp, thiếu mạo từ/sở hữu cách (ví dụ "this morning meeting" -> "this morning's meeting") hoặc diễn đạt chưa tự nhiên, hãy viết lại thành câu/đoạn tiếng Anh chuẩn xác nhất trong trường "corrected_en" và đặt "was_corrected": true. Nếu đầu vào đã chuẩn ngữ pháp và tự nhiên rồi, giữ nguyên y hệt trong "corrected_en" và đặt "was_corrected": false.
+2. BẮT BUỘC tạo phiên âm IPA chuẩn Mỹ cho TOÀN BỘ nội dung trong "corrected_en" (kể cả khi đó là câu dài hay đoạn hội thoại nhiều câu — TUYỆT ĐỐI KHÔNG được để trống trường "phonetic").
+3. Dịch "corrected_en" sang tiếng Việt tự nhiên trong "meaning_vi".
+4. Viết 1 câu ví dụ ứng dụng hoặc câu đối đáp tiếp theo thực tế bằng tiếng Anh trong "example".
+
 Trả về JSON đúng cấu trúc:
 {
-  "phonetic": "phiên âm IPA chuẩn Mỹ (nếu là câu dài thì ghi ngắn gọn hoặc để rỗng)",
-  "meaning_vi": "nghĩa tiếng Việt ngắn gọn, tự nhiên, sát thực tế nhất",
-  "example": "1 câu ví dụ tiếng Anh ngắn gọn, thực tế (giao tiếp hoặc công việc)",
-  "topic": "chọn 1 chủ đề ngắn như: Công việc, Hằng ngày, Email, Cuộc họp, hoặc Chung"
-}`;
-    const res = await callGemini(prompt);
-    if (res.phonetic) document.getElementById("vPhon").value = res.phonetic;
-    if (res.meaning_vi) document.getElementById("vMean").value = res.meaning_vi;
-    if (res.example) document.getElementById("vEx").value = res.example;
-    const curTopic = document.getElementById("vTopic").value.trim();
-    if (res.topic && (!curTopic || curTopic === "Chung")) {
-      document.getElementById("vTopic").value = res.topic;
-    }
-    showToast(fromSaveClick
-      ? "✨ AI đã tự điền! Kiểm tra lại hoặc bấm Lưu nhé."
-      : "✨ Đã gợi ý xong! Bạn có thể sửa lại bất kỳ ô nào.");
-  } catch (err) {
-    showToast("Lỗi AI tự điền: " + err.message, true);
-  } finally {
-    btn.disabled = false;
-    saveBtn.disabled = false;
-    btn.textContent = "✨ AI tự điền";
-  }
-}
-
-async function submitNewVocab() {
-  const word = document.getElementById("vWord").value.trim();
-  const mean = document.getElementById("vMean").value.trim();
-  if (!word) {
-    showToast("Vui lòng nhập từ hoặc cụm câu tiếng Anh", true);
-    return;
-  }
-  if (!mean) {
-    if (state.settings.apiKey) {
-      await autoFillVocab(true);
-    } else {
-      showToast("Vui lòng nhập nghĩa tiếng Việt", true);
-    }
-    return;
-  }
-
-  const phon = document.getElementById("vPhon").value.trim();
-  const ex = document.getElementById("vEx").value.trim();
-  const topic = document.getElementById("vTopic").value.trim() || "Chung";
-
-  if (editingVocabId) {
-    const item = state.vocabulary.find(v => v.ID === editingVocabId);
-    if (item) {
-      const oldWord = item.TuHoacCum;
-      item.TuHoacCum = word;
-      item.PhienAm = phon;
-      item.NghiaTV = mean;
-      item.ViDu = ex;
-      item.ChuDe = topic;
-      saveLocalState();
-      closeVocabModal();
-      renderVocab();
-      showToast("Đã cập nhật từ vựng!");
-
-      try {
-        if (String(oldWord).trim().toLowerCase() !== word.toLowerCase()) {
-          await callAppsScript("delete_vocab", { ID: item.ID });
-        }
-        const res = await callAppsScript("add_vocab", item);
-        if (res && res.ok && res.item && res.item.ID) {
-          item.ID = res.item.ID;
-          saveLocalState();
-        }
-      } catch (e) {}
-    }
-    return;
-  }
-
-  const newItem = {
-    ID: "VOC_" + Date.now(),
-    TuHoacCum: word,
-    PhienAm: phon,
-    NghiaTV: mean,
-    ViDu: ex,
-    ChuDe: topic,
-    CapDoSRS: 0,
-    NgayOnTiep: getTodayStr()
-  };
-  state.vocabulary.push(newItem);
-  saveLocalState();
-  closeVocabModal();
-  renderVocab();
-  showToast("Đã lưu từ vựng!");
-
-  try {
-    const res = await callAppsScript("add_vocab", newItem);
-    if (res && res.ok && res.item && res.item.ID) {
-      newItem.ID = res.item.ID;
-      saveLocalState();
-    }
-  } catch (e) {}
-}
-
-async function deleteVocab(id) {
-  state.vocabulary = state.vocabulary.filter(v => v.ID !== id);
-  saveLocalState();
-  renderVocab();
-  try { await callAppsScript("delete_vocab", { ID: id }); } catch (e) {}
-}
-
-function fillSettingsForm() {
-  document.getElementById("setApiKey").value = state.settings.apiKey || "";
-  document.getElementById("setModel").value = state.settings.model || "gemini-3.5-flash-lite";
-  document.getElementById("setScriptUrl").value = state.settings.scriptUrl || "";
-  document.getElementById("setSecretToken").value = state.settings.secretToken || "";
-  document.getElementById("setLevel").value = state.settings.level;
-  document.getElementById("setRate").value = String(state.settings.rate || 0.9);
-}
-
-async function saveSettings(doSync) {
-  state.settings.apiKey = document.getElementById("setApiKey").value.trim();
-  state.settings.model = document.getElementById("setModel").value.trim() || "gemini-3.5-flash-lite";
-  state.settings.scriptUrl = document.getElementById("setScriptUrl").value.trim();
-  state.settings.secretToken = document.getElementById("setSecretToken").value.trim();
-  state.settings.level = document.getElementById("setLevel").value;
-  state.settings.rate = Number(document.getElementById("setRate").value || 0.9);
-  saveLocalState();
-  updateHeaderStatus();
-  renderQuickStatus();
-  if (doSync) await syncFromDrive(false);
-  else showToast("Đã lưu cài đặt!");
-}
-
-function renderSessionHistory() {
-  const box = document.getElementById("sessionHistoryList");
-  const list = [...state.sessions].reverse().slice(0, 5);
-  if (!list.length) {
-    box.innerHTML = `<div class="field-hint">Chưa có buổi học nào được lưu.</div>`;
-    return;
-  }
-  box.innerHTML = list.map(s => `
-    <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13.5px;">
-      <div class="row-between"><strong>${escapeHtml(s.ChuDe || "Luyện nói")}</strong><span style="font-size:11px;color:var(--muted);">${escapeHtml(s.Ngay || "")}</span></div>
-      <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${escapeHtml(s.TomTatNhanXet || (s.SoLuotNoi + " lượt nói"))}</div>
-    </div>
-  `).join("");
-}
-
-init();
-</script>
-</body>
-</html>
+  "corrected_en": "câu hoặc đoạn tiếng Anh đã chuẩn ngữ pháp",
+  "was_corrected": true,
+  "correction

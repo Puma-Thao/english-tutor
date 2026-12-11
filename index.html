@@ -1353,4 +1353,167 @@ Trả về JSON đúng cấu trúc:
 {
   "corrected_en": "câu hoặc đoạn tiếng Anh đã chuẩn ngữ pháp",
   "was_corrected": true,
-  "correction
+  "correction_note": "giải thích ngắn bằng tiếng Việt chỗ ngữ pháp đã sửa (để rỗng nếu was_corrected là false)",
+  "phonetic": "/phiên âm IPA đầy đủ cho toàn bộ corrected_en/",
+  "meaning_vi": "nghĩa tiếng Việt sát thực tế nhất",
+  "example": "1 câu ví dụ hoặc câu trả lời nối tiếp thực tế",
+  "topic": "chọn 1 chủ đề ngắn như: Công việc, Cuộc họp, Email, Hằng ngày, hoặc Chung"
+}`;
+    const res = await callGemini(prompt);
+    const corrected = (res.corrected_en || rawWord).trim();
+
+    if (res.was_corrected && corrected.toLowerCase() !== rawWord.toLowerCase()) {
+      lastOriginalWord = rawWord;
+      document.getElementById("vWord").value = corrected;
+      noteBox.style.display = "block";
+      noteBox.innerHTML = `
+        <div>✏️ <b>AI đã chỉnh chuẩn ngữ pháp</b> (từ câu gốc: <i>"${escapeHtml(rawWord)}"</i>)</div>
+        ${res.correction_note ? `<div style="margin-top:3px;">${escapeHtml(res.correction_note)}</div>` : ""}
+        <button type="button" class="btn btn-sm btn-outline" style="margin-top:6px;background:#fff;" onclick="restoreOriginalWord()">↺ Dùng lại câu gốc</button>
+      `;
+    } else {
+      noteBox.style.display = "none";
+    }
+
+    if (res.phonetic) document.getElementById("vPhon").value = res.phonetic;
+    if (res.meaning_vi) document.getElementById("vMean").value = res.meaning_vi;
+    if (res.example) document.getElementById("vEx").value = res.example;
+    const curTopic = document.getElementById("vTopic").value.trim();
+    if (res.topic && (!curTopic || curTopic === "Chung")) {
+      document.getElementById("vTopic").value = res.topic;
+    }
+
+    showToast(fromSaveClick
+      ? "✨ AI đã chuẩn hóa ngữ pháp & phiên âm! Bấm Lưu để hoàn tất."
+      : "✨ Đã sửa ngữ pháp và phiên âm cả câu!");
+  } catch (err) {
+    showToast("Lỗi AI tự điền: " + err.message, true);
+  } finally {
+    btn.disabled = false;
+    saveBtn.disabled = false;
+    btn.textContent = "✨ AI tự điền";
+  }
+}
+
+async function submitNewVocab() {
+  const word = document.getElementById("vWord").value.trim();
+  const mean = document.getElementById("vMean").value.trim();
+  if (!word) {
+    showToast("Vui lòng nhập từ hoặc câu tiếng Anh", true);
+    return;
+  }
+  if (!mean) {
+    if (state.settings.apiKey) {
+      await autoFillVocab(true);
+    } else {
+      showToast("Vui lòng nhập nghĩa tiếng Việt", true);
+    }
+    return;
+  }
+
+  const phon = document.getElementById("vPhon").value.trim();
+  const ex = document.getElementById("vEx").value.trim();
+  const topic = document.getElementById("vTopic").value.trim() || "Chung";
+
+  if (editingVocabId) {
+    const item = state.vocabulary.find(v => v.ID === editingVocabId);
+    if (item) {
+      const oldWord = item.TuHoacCum;
+      item.TuHoacCum = word;
+      item.PhienAm = phon;
+      item.NghiaTV = mean;
+      item.ViDu = ex;
+      item.ChuDe = topic;
+      saveLocalState();
+      closeVocabModal();
+      renderVocab();
+      showToast("Đã cập nhật từ vựng!");
+
+      try {
+        if (String(oldWord).trim().toLowerCase() !== word.toLowerCase()) {
+          await callAppsScript("delete_vocab", { ID: item.ID });
+        }
+        const res = await callAppsScript("add_vocab", item);
+        if (res && res.ok && res.item && res.item.ID) {
+          item.ID = res.item.ID;
+          saveLocalState();
+        }
+      } catch (e) {}
+    }
+    return;
+  }
+
+  const newItem = {
+    ID: "VOC_" + Date.now(),
+    TuHoacCum: word,
+    PhienAm: phon,
+    NghiaTV: mean,
+    ViDu: ex,
+    ChuDe: topic,
+    CapDoSRS: 0,
+    NgayOnTiep: getTodayStr()
+  };
+  state.vocabulary.push(newItem);
+  saveLocalState();
+  closeVocabModal();
+  renderVocab();
+  showToast("Đã lưu từ vựng!");
+
+  try {
+    const res = await callAppsScript("add_vocab", newItem);
+    if (res && res.ok && res.item && res.item.ID) {
+      newItem.ID = res.item.ID;
+      saveLocalState();
+    }
+  } catch (e) {}
+}
+
+async function deleteVocab(id) {
+  state.vocabulary = state.vocabulary.filter(v => v.ID !== id);
+  saveLocalState();
+  renderVocab();
+  try { await callAppsScript("delete_vocab", { ID: id }); } catch (e) {}
+}
+
+function fillSettingsForm() {
+  document.getElementById("setApiKey").value = state.settings.apiKey || "";
+  document.getElementById("setModel").value = state.settings.model || "gemini-3.5-flash-lite";
+  document.getElementById("setScriptUrl").value = state.settings.scriptUrl || "";
+  document.getElementById("setSecretToken").value = state.settings.secretToken || "";
+  document.getElementById("setLevel").value = state.settings.level;
+  document.getElementById("setRate").value = String(state.settings.rate || 0.9);
+}
+
+async function saveSettings(doSync) {
+  state.settings.apiKey = document.getElementById("setApiKey").value.trim();
+  state.settings.model = document.getElementById("setModel").value.trim() || "gemini-3.5-flash-lite";
+  state.settings.scriptUrl = document.getElementById("setScriptUrl").value.trim();
+  state.settings.secretToken = document.getElementById("setSecretToken").value.trim();
+  state.settings.level = document.getElementById("setLevel").value;
+  state.settings.rate = Number(document.getElementById("setRate").value || 0.9);
+  saveLocalState();
+  updateHeaderStatus();
+  renderQuickStatus();
+  if (doSync) await syncFromDrive(false);
+  else showToast("Đã lưu cài đặt!");
+}
+
+function renderSessionHistory() {
+  const box = document.getElementById("sessionHistoryList");
+  const list = [...state.sessions].reverse().slice(0, 5);
+  if (!list.length) {
+    box.innerHTML = `<div class="field-hint">Chưa có buổi học nào được lưu.</div>`;
+    return;
+  }
+  box.innerHTML = list.map(s => `
+    <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13.5px;">
+      <div class="row-between"><strong>${escapeHtml(s.ChuDe || "Luyện nói")}</strong><span style="font-size:11px;color:var(--muted);">${escapeHtml(s.Ngay || "")}</span></div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${escapeHtml(s.TomTatNhanXet || (s.SoLuotNoi + " lượt nói"))}</div>
+    </div>
+  `).join("");
+}
+
+init();
+</script>
+</body>
+</html>
